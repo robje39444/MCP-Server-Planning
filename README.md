@@ -1,7 +1,7 @@
 # MCP-Server-Planning
 MCP Server Planning for Healthcare.gov API
 
-Building on my Module 4 API Planning document utilizing the Human/AI Ensemble learned in Dr Ron Fulbright's (USC UPSTATE) Applied AI course paired with the principles learned in Dr Grover Walters' (USC UPSTATE) Interoperability course focusing mainly on the Technical Layer & data foundationally connects systems
+ Building on my Module 4 API Planning document utilizing the Human/AI Ensemble learned in Dr Ron Fulbright's (USC UPSTATE) Applied AI course paired with the principles learned in Dr Grover Walters' (USC UPSTATE) Interoperability course focusing mainly on the Technical Layer & how data foundationally connects systems from an architecual standpoint. As AI continues to reshape this era, the Model Context Protocol Server is becoming more essential to interoperability and security!
 
 
 
@@ -59,6 +59,7 @@ Sequence of communication
 6.	Respond: the server converts the JSON into MCP content and returns the JSON-RPC result. The client passes it to the model, which writes the final answer for the user.
 Asynchronous HTTP and statelessness
 Tool functions are declared async def and use httpx.AsyncClient with an explicit timeout, so a slow upstream response never blocks other requests. A single shared client (created at server start) is reused for connection pooling, but it holds no user data. Every tool execution is independent: it uses only the arguments it receives plus read-only cached public content, and it writes nothing. Any call can be repeated or run concurrently with identical results, which matches the stateless REST design and the stateless streamable-http setting.
+
 Validation flow
 1.	The JSON-RPC message is parsed. A malformed message is rejected with a protocol-level error.
 2.	The arguments are validated against the JSON Schema generated from the function signature (types, enums, ranges). Failing arguments never reach the REST call.
@@ -69,6 +70,7 @@ The tool description comes from the docstring, and the parameter schema comes fr
  
 Mapping REST JSON to MCP responses
 The upstream response fields (title, url, content, categories, tags, topics, lang, es-title, bite) are not passed through raw. The server keeps only what the model needs, converts the HTML body to plain text, truncates very long bodies (with a note that the full page is at its URL), and returns a short, labeled text block as the MCP Text Content result: title, language, category, summary, source URL. Lists are numbered so the model can refer to an item by number. Spanish fields (es-title, es-bite) are used when language is "es", with a null check that falls back to English when no translation exists.
+
 Error propagation
 Upstream failures are caught inside the tool and returned as readable text with the tool result marked as an error, rather than letting the exception become an opaque protocol failure. This gives the model something it can act on.
 Upstream condition	Message returned to the model
@@ -86,6 +88,7 @@ In a web app, a form collects and validates input. Here, the @prompt templates p
 •	Extraction guidance: prompts tell the model how to turn a free-text request into parameters (for example, "my deductible question" becomes term="deductible"). The same pattern would apply to quantities, timing and sources if the server were extended to a production-line scenario.
 •	Ordering: prompts state the sequence (search, then read, then answer) so the model has the context it needs before calling a tool.
 •	Privacy: prompts tell the model not to request names, member IDs or other personal health information, since none is needed for public content.
+
 Validation logic in tools and user-friendly errors
 Schema validation (types, enums, length and range limits) catches most malformed input automatically. Further checks in the function body cover rule the schema cannot express. If the model supplies bad data, the tool returns a corrective message rather than a stack trace.
 Each message names the problem, the allowed values and the next step, so the model can correct itself without asking the user to troubleshoot.
@@ -112,5 +115,5 @@ F. IMPLEMENTATION STEPS
 3.	Define the @resource decorators: add the healthcare:// URIs and templates, backed by the cache for the index and glossary.
 4.	Create the @prompt templates: write explain-insurance-term, coverage-options-check-in and find-marketplace-guidance, including the required-field lists and tool ordering.
 5.	Integration testing with an MCP test client: run the server over standard input/output, connect with the MCP Inspector and the SDK client, and exercise tools/list, tools/call, resources/read and prompts/get. Test the error paths (404, simulated 500, timeout, invalid arguments), and repeat the checks over streamable http.
-6.	Final review and documentation of the server contract: document every tool, resource and prompt (name, description, schema, return format, errors), the transport and run commands, the caching and rate-limit behavior, and the limitation that no plan or pricing data is available. Review with stakeholders before connecting it to the MyChart-linked assistant.
+6.	Final review and documentation of the server contract: document every tool, resource and prompt (name, description, schema, return format, errors), the transport and run commands, the caching and rate-limit behavior, and the limitation that no plan or pricing data is available. Review with stakeholders at governance meeting before connecting it to the MyChart App. Set up a command center to monitor issues once the system is live.
 
