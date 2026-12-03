@@ -1,7 +1,7 @@
 # MCP-Server-Planning
 MCP Server Planning for Healthcare.gov API
 
- Building on my Module 4 API Planning document utilizing the Human/AI Ensemble learned in Dr Ron Fulbright's (USC UPSTATE) Applied AI course paired with the principles learned in Dr Grover Walters' (USC UPSTATE) Interoperability course focusing mainly on the Technical Layer & how data foundationally connects systems from an architecual standpoint. As AI continues to reshape this era, the Model Context Protocol Server is becoming more essential to interoperability and security!
+ Building on my Module 4 API Planning document utilizing cognitive processing with the Human/AI Ensemble model learned in Dr Ron Fulbright's (USC UPSTATE) Applied AI course paired with the principles learned in Dr Grover Walters' (USC UPSTATE) Interoperability course focusing mainly on the Technical Layer & how data foundationally connects systems from an architecual standpoint. As AI continues to reshape this era, the Model Context Protocol Server is becoming more essential to interoperability and security!
 
 
 
